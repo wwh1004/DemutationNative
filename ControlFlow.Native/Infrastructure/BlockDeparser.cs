@@ -34,10 +34,11 @@ namespace ControlFlow.Native.Infrastructure {
 					bool addJmp;
 
 					basicBlock = basicBlocks[i];
-					if (i != basicBlocks.Count - 1 && basicBlock.HasFallThrough) {
-						removeJmp = basicBlock.BranchType == BranchType.Unconditional && basicBlock.FallThrough == basicBlocks[i + 1];
+					if (basicBlock.HasFallThrough) {
+						bool directFallThrough = i != basicBlocks.Count - 1 && basicBlock.FallThrough == basicBlocks[i + 1];
+						removeJmp = basicBlock.BranchType == BranchType.Unconditional && directFallThrough;
 						// 如果FallThrough是下一个基本块，要添加jmp
-						addJmp = basicBlock.BranchType != BranchType.Unconditional && basicBlock.FallThrough != basicBlocks[i + 1];
+						addJmp = !optimizeSize || (basicBlock.BranchType != BranchType.Unconditional && !directFallThrough);
 						// 如果FallThrough不是下一个基本块，跳转不是无条件跳转，要添加jmp
 					}
 					else {

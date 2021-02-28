@@ -80,7 +80,6 @@ namespace ControlFlow.Native.Infrastructure {
 					case FlowControl.Next:
 					case FlowControl.Call:
 					case FlowControl.IndirectCall:
-					case FlowControl.Interrupt:
 					case FlowControl.XbeginXabortXend:
 						if (basicBlockMaps.ContainsKey(ip + byteLength)) {
 							// 处理特殊情况2
@@ -94,6 +93,7 @@ namespace ControlFlow.Native.Infrastructure {
 					case FlowControl.IndirectBranch:
 					case FlowControl.ConditionalBranch:
 					case FlowControl.Return:
+					case FlowControl.Interrupt:
 						goto analyzeBranches;
 					case FlowControl.Exception:
 						throw new InvalidOperationException("存在无法解码的指令");
@@ -107,7 +107,7 @@ namespace ControlFlow.Native.Infrastructure {
 				conditionalTargetIP = null;
 				switch (instruction.Op0Kind) {
 				case OpKind.Register:
-					if (instruction.Mnemonic == Mnemonic.Ret) {
+					if (instruction.FlowControl == FlowControl.Return || instruction.FlowControl == FlowControl.Interrupt) {
 						// ret特殊处理
 						branchType = BranchType.Indirect;
 						break;
